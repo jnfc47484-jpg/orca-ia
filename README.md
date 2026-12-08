@@ -45,9 +45,19 @@ O arquivo [`supabase/schema.sql`](./supabase/schema.sql) é o esquema inicial an
 
 ## Checkout Kiwify e acesso Pro
 
-O botão de compra abre `https://pay.kiwify.com.br/ym4PFt8` depois que o usuário entra na conta. O checkout permanece em pagamento único de R$ 97,00. A URL foi conectada, mas a confirmação de pagamento da Kiwify ainda não está integrada ao Supabase.
+O botão de compra abre `https://pay.kiwify.com.br/ym4PFt8` depois que o usuário entra na conta. O checkout é de pagamento único de R$ 97,00. A Edge Function [`supabase/functions/kiwify-webhook/index.ts`](./supabase/functions/kiwify-webhook/index.ts) processa notificações assinadas, consulta a venda pela API oficial da Kiwify, confere produto, preço, moeda e situação atual e registra a compra no Supabase. O trigger existente no banco libera ou revoga o Pro conforme o estado da compra.
 
-**Importante:** clicar no botão, voltar do checkout ou informar um e-mail não libera o Pro. Para ativar o plano automaticamente com segurança, ainda é necessário configurar e validar um webhook autenticado da Kiwify no servidor, associar a compra à conta e só então atualizar o registro de acesso. Não foi criada nenhuma confirmação fictícia. As Edge Functions Stripe existentes não são chamadas pelo botão atual e não processam pagamentos Kiwify.
+**Estado atual:** a Edge Function está publicada no Supabase, os secrets necessários estão configurados e o webhook da Kiwify está registrado para compra aprovada, reembolso e chargeback. A exigência de JWT está desativada apenas para esse endpoint público; cada notificação ainda precisa passar pela validação HMAC e pela consulta da venda na API da Kiwify. Uma chave temporária com permissão de gerenciamento de webhooks foi revogada após a configuração.
+
+O clique ou retorno do checkout, por si só, nunca libera o Pro. A conta Orça IA deve usar o mesmo e-mail informado na Kiwify. A função só aceita o produto configurado, por R$ 97,00 em BRL, depois de a API da Kiwify confirmar a situação atual da venda.
+
+**Pendências antes de considerar o fluxo validado de ponta a ponta:**
+
+- O painel Kiwify mostrou um aviso de que o cadastro do produtor precisa ser concluído antes de começar a vender; confirme e finalize esse requisito na conta.
+- A credencial de consulta da API Kiwify que apareceu durante a configuração foi rotacionada; a antiga foi revogada e a nova, com permissão apenas de consulta de vendas, foi validada com a API. O token do webhook também foi rotacionado na Kiwify e no Supabase.
+- Ainda falta uma compra real aprovada para confirmar a liberação do Pro na conta com o mesmo e-mail. Valide também reembolso/chargeback; o evento fictício de teste da Kiwify não comprova pagamento.
+
+O endpoint foi verificado: uma requisição GET sem autenticação retorna 405, uma requisição POST sem assinatura válida retorna 401 e um evento fictício com assinatura válida foi rejeitado na consulta da venda inexistente, sem conceder acesso. Isso confirma a validação da nova assinatura e a rejeição de chamadas não assinadas, mas não substitui uma compra real. O webhook valida HMAC-SHA1 sobre o corpo original, consulta a venda pela API Kiwify, associa pelo e-mail da conta, trata notificações repetidas e não aceita pagamentos pendentes. Não compartilhe os segredos da API/webhook nem a chave `service_role`. As Edge Functions Stripe existentes não processam pagamentos Kiwify.
 
 ## Checklist de validação antes de publicar
 
@@ -55,13 +65,13 @@ Com o Supabase configurado:
 
 1. Cadastre uma conta, confirme o e-mail, saia e entre novamente; verifique nome e e-mail no painel.
 2. Solicite recuperação de senha, use o link recebido e autentique-se com a nova senha.
-3. Configure um webhook Kiwify em ambiente de teste; confirme que o acesso permanece bloqueado até a notificação autenticada de pagamento aprovado.
+3. Faça uma compra real confirmada e verifique que o acesso permanece bloqueado até a API Kiwify confirmar a compra aprovada do produto correto.
 4. No painel Pro, crie e edite um cliente, um serviço e um orçamento; recarregue a página e entre novamente para confirmar persistência.
 5. Confira status, histórico da compra e data de confirmação no painel.
 6. Crie um segundo usuário e tente acessar IDs do primeiro usuário; a leitura/escrita deve ser negada por RLS.
-7. Teste o webhook Kiwify incluindo assinatura inválida, evento duplicado, pagamento pendente e reembolso.
+7. Teste o fluxo Kiwify incluindo assinatura inválida, evento duplicado, pagamento pendente, produto/valor incorretos e reembolso/chargeback.
 
-Esses testes de integração ainda não foram executados: faltam a configuração e as credenciais seguras do webhook Kiwify. Não há credenciais nem confirmação de pagamento fictícias no código.
+Os testes de compra real, reembolso e chargeback ainda não foram executados. Não há credenciais nem confirmação de pagamento fictícias no código.
 
 ## O que já é funcional sem credenciais
 
@@ -69,4 +79,4 @@ Esses testes de integração ainda não foram executados: faltam a configuraçã
 - A demonstração identifica apenas palavras-chave localmente; não chama um modelo de IA e não salva nem envia mensagens.
 - O orçamento de demonstração permite edição e impressão/salvamento PDF, sem persistência.
 - As telas de login, cadastro e recuperação usam Supabase Auth quando configurado; dados Pro são lidos e gravados pelo cliente Supabase com RLS.
-- O botão direciona para o checkout Kiwify; o webhook de pagamento e a liberação automática do Pro ainda precisam ser implementados e validados.
+- O botão direciona para o checkout Kiwify; a liberação automática depende da confirmação da compra pela integração Kiwify já configurada e das pendências descritas acima.
