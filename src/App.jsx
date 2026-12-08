@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import { supabase, supabaseConfigured } from "./lib/supabase.js";
 import { AccountWorkspace, AuthScreen } from "./Account.jsx";
 
+const KIWIFY_CHECKOUT_URL = "https://pay.kiwify.com.br/ym4PFt8";
 const professions = ["Eletricista", "Encanador", "Pintor", "Instalador", "Técnico de ar-condicionado", "Outro"];
 const knownServices = [
   { pattern: /tomada/i, label: "Instalação de tomada", unit: "un." },
@@ -180,7 +181,7 @@ function LandingPage({ onOpenAuth, user, onCheckout, checkoutBusy, checkoutNotic
 
       <section className="section testimonial-section"><div className="container"><div className="testimonial-card"><div className="testimonial-mark"><Icon name="sparkle" size={24} /></div><div><span className="eyebrow">O JEITO ORÇA IA DE TRABALHAR</span><h2>Você entende do serviço.<br />A proposta só precisa acompanhar.</h2><p>Organização profissional para quem faz o trabalho acontecer — sem tirar de você a decisão sobre o que será feito e quanto custa.</p></div><a className="button button-light" href="#demonstracao">Conhecer na prática <Icon name="arrow" size={17} /></a></div></div></section>
 
-      <section id="preco" className="section price-section">            <div className="container price-layout"><div className="price-copy"><span className="eyebrow">UM PLANO. SEM SURPRESAS.</span><h2>Seu negócio merece<br />uma ferramenta à altura.</h2><p>Um pagamento único para acesso vitalício ao Orça IA Pro, conforme os termos de uso.</p><div className="price-proof"><span><Icon name="check" size={15} /> Sem mensalidade</span><span><Icon name="check" size={15} /> Sem cobrança recorrente</span><span><Icon name="check" size={15} /> Pagamento confirmado com segurança</span></div></div><div className="price-card"><div className="price-card-top"><span className="plan-tag">ORÇA IA PRO</span><span className="payment-tag">PAGAMENTO ÚNICO</span></div><div className="price-value"><span>R$</span>97<span className="price-cents">,00</span></div><p>Para trabalhar com mais organização, do seu jeito.</p><ul>{["Orçamentos profissionais", "Gestão de clientes e serviços", "Acompanhamento de propostas", "Acesso vitalício conforme os termos"].map((item) => <li key={item}><Icon name="check" size={16} />{item}</li>)}</ul><CheckoutButton onCheckout={onCheckout} user={user} busy={checkoutBusy} /><small>Pagamento seguro de R$ 97,00 por checkout Stripe. O acesso só é liberado após confirmação do pagamento pelo webhook assinado.</small></div></div></section>
+      <section id="preco" className="section price-section">            <div className="container price-layout"><div className="price-copy"><span className="eyebrow">UM PLANO. SEM SURPRESAS.</span><h2>Seu negócio merece<br />uma ferramenta à altura.</h2><p>Um pagamento único para acesso vitalício ao Orça IA Pro, conforme os termos de uso.</p><div className="price-proof"><span><Icon name="check" size={15} /> Sem mensalidade</span><span><Icon name="check" size={15} /> Sem cobrança recorrente</span><span><Icon name="check" size={15} /> Pagamento confirmado com segurança</span></div></div><div className="price-card"><div className="price-card-top"><span className="plan-tag">ORÇA IA PRO</span><span className="payment-tag">PAGAMENTO ÚNICO</span></div><div className="price-value"><span>R$</span>97<span className="price-cents">,00</span></div><p>Para trabalhar com mais organização, do seu jeito.</p><ul>{["Orçamentos profissionais", "Gestão de clientes e serviços", "Acompanhamento de propostas", "Acesso vitalício conforme os termos"].map((item) => <li key={item}><Icon name="check" size={16} />{item}</li>)}</ul><CheckoutButton onCheckout={onCheckout} user={user} busy={checkoutBusy} /><small>Checkout Kiwify. O acesso Pro só será liberado após confirmação segura do pagamento; a integração do webhook da Kiwify ainda precisa ser configurada.</small></div></div></section>
 
       <section className="section faq-section"><div className="container faq-layout"><div><span className="eyebrow">AINDA TEM DÚVIDAS?</span><h2>Perguntas frequentes</h2><p>Sem letras miúdas. Se algo não estiver claro, é importante perguntar.</p></div><div className="faq-list">{faqs.map(([question, answer], i) => <div className={`faq-item ${openFaq === i ? "faq-open" : ""}`} key={question}><button onClick={() => setOpenFaq(openFaq === i ? -1 : i)} aria-expanded={openFaq === i}>{question}<span>{openFaq === i ? "−" : "+"}</span></button><div className="faq-answer"><p>{answer}</p></div></div>)}</div></div></section>
     </main>
@@ -193,7 +194,7 @@ function Feature({ icon, title, text }) {
 }
 
 function CheckoutButton({ onCheckout, user, busy }) {
-  return <button className="button button-primary checkout-button" onClick={onCheckout} disabled={busy}>{busy ? "Abrindo checkout seguro…" : user ? "Comprar Orça IA Pro" : "Entrar para continuar à compra"} <Icon name="arrow" size={17} /></button>;
+  return <button className="button button-primary checkout-button" onClick={onCheckout} disabled={busy}>{busy ? "Abrindo checkout Kiwify…" : user ? "Comprar Orça IA Pro" : "Entrar para continuar à compra"} <Icon name="arrow" size={17} /></button>;
 }
 
 export function QuoteBuilder({ standalone = false, onSave, clients = [], catalog = [], saving = false, saveMessage = "", professionalNameDefault = "" }) {
@@ -484,7 +485,7 @@ export default function App() {
     });
     return () => observer.disconnect();
   }, []);
-  async function beginCheckout() {
+  function beginCheckout() {
     if (!session) {
       setCheckoutAfterAuth(true);
       setAuthMode("signin");
@@ -495,25 +496,7 @@ export default function App() {
     setCheckoutError("");
     setCheckoutNotice("");
     setCheckoutBusy(true);
-    if (!supabase) {
-      setCheckoutError("Supabase não está configurado.");
-      setCheckoutBusy(false);
-      return;
-    }
-    try {
-      const { data, error } = await supabase.functions.invoke("create-checkout-session");
-      if (error) throw new Error(error.message);
-      const checkoutUrl = data?.url ? new URL(data.url) : null;
-      if (!checkoutUrl || checkoutUrl.protocol !== "https:" || checkoutUrl.hostname !== "checkout.stripe.com") {
-        throw new Error("O serviço de checkout não retornou uma URL segura.");
-      }
-      window.location.assign(checkoutUrl.href);
-    } catch (error) {
-      setCheckoutError(`Não foi possível iniciar o checkout: ${error.message}`);
-      setShowAuth(false);
-    } finally {
-      setCheckoutBusy(false);
-    }
+    window.location.assign(KIWIFY_CHECKOUT_URL);
   }
 
   useEffect(() => {
