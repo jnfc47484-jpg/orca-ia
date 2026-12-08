@@ -127,7 +127,7 @@ const statuses = [["draft", "Rascunho"], ["sent", "Enviado"], ["awaiting", "Agua
 const formatMoney = (value) => new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(Number(value || 0));
 
 function ProGate({ onCheckout, error, busy }) {
-  return <div className="panel pro-gate"><span className="gate-icon"><AccountIcon name="shield" /></span><span className="eyebrow">ORÇA IA PRO</span><h2>Seus dados, organizados e seguros.</h2><p>Clientes, serviços e orçamentos ficam disponíveis após a confirmação do pagamento único de R$ 97,00.</p><button className="button button-primary" onClick={onCheckout} disabled={busy}>{busy ? "Abrindo checkout Kiwify…" : "Continuar para checkout Kiwify"} <AccountIcon name="arrow" /></button>{error && <p className="form-message message-error" role="alert">{error}</p>}<small>O webhook Kiwify ainda precisa ser configurado para liberar o acesso após o pagamento.</small></div>;
+  return <div className="panel pro-gate"><span className="gate-icon"><AccountIcon name="shield" /></span><span className="eyebrow">ORÇA IA PRO</span><h2>Seus dados, organizados e seguros.</h2><p>Clientes, serviços e orçamentos ficam disponíveis após a confirmação do pagamento único de R$ 97,00.</p><button className="button button-primary" onClick={onCheckout} disabled={busy}>{busy ? "Abrindo checkout Kiwify…" : "Continuar para checkout Kiwify"} <AccountIcon name="arrow" /></button>{error && <p className="form-message message-error" role="alert">{error}</p>}<small>Use no checkout Kiwify o mesmo e-mail da sua conta Orça IA. O Pro é liberado após a confirmação do pagamento.</small></div>;
 }
 
 function BudgetTable({ budgets, onStatusChange, onDelete }) {

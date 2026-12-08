@@ -204,6 +204,8 @@ h1,h2,h3,h4,p { margin-top: 0; }
 .auth-security svg { width: 15px; height: 15px; color: #5a9b79; }
 .dismiss-notice { float: right; border: 0; background: transparent; color: inherit; font-size: 15px; }
 .checkout-notice { position: relative; z-index: 3; padding: 11px 20px; color: #755e2c; background: #fff8e9; border-bottom: 1px solid #f0e4c9; font-size: 11px; text-align: center; }
+.price-account-notice { margin: 11px 0 16px; padding: 10px 11px; border: 1px solid #dfe7ff; border-radius: 8px; color: #40567f; background: #f5f7ff; font-size: 10px; line-height: 1.55; }
+.price-account-notice strong { color: #1b376f; }
 .form-message.message-error { color: #9e4c4c; background: #fdf0ef; }
 .plan-status-banner { display: flex; align-items: center; gap: 10px; margin-bottom: 13px; padding: 11px 12px; border: 1px solid #f0e5c9; border-radius: 8px; background: #fffaf0; }
 .plan-status-banner.plan-active { border-color: #d7eddf; background: #f3faf5; }

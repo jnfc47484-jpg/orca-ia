@@ -128,7 +128,7 @@ function LandingPage({ onOpenAuth, user, onCheckout, checkoutBusy, checkoutNotic
   const faqs = [
     ["O Orça IA define os preços automaticamente?", "Não. A ferramenta não inventa preços. Você informa e confirma cada valor antes de compartilhar uma proposta."],
     ["Preciso criar uma conta para testar?", "Não. A demonstração funciona no seu navegador, sem cadastro, cobrança ou acesso a dados de outras pessoas."],
-    ["O que acontece depois da compra?", "O acesso Pro só é habilitado após a confirmação segura do pagamento pelo provedor de checkout. A integração ainda depende das credenciais e do webhook do provedor."],
+    ["O que acontece depois da compra?", "O acesso Pro é liberado após a Kiwify confirmar o pagamento. Antes de comprar, crie ou acesse sua conta Orça IA e use o mesmo e-mail no checkout."],
     ["Posso baixar a proposta em PDF?", "Sim. Use “Imprimir / salvar PDF” na demonstração e selecione “Salvar como PDF” na janela de impressão do navegador."],
   ];
   return <>
@@ -181,11 +181,33 @@ function LandingPage({ onOpenAuth, user, onCheckout, checkoutBusy, checkoutNotic
 
       <section className="section testimonial-section"><div className="container"><div className="testimonial-card"><div className="testimonial-mark"><Icon name="sparkle" size={24} /></div><div><span className="eyebrow">O JEITO ORÇA IA DE TRABALHAR</span><h2>Você entende do serviço.<br />A proposta só precisa acompanhar.</h2><p>Organização profissional para quem faz o trabalho acontecer — sem tirar de você a decisão sobre o que será feito e quanto custa.</p></div><a className="button button-light" href="#demonstracao">Conhecer na prática <Icon name="arrow" size={17} /></a></div></div></section>
 
-      <section id="preco" className="section price-section">            <div className="container price-layout"><div className="price-copy"><span className="eyebrow">UM PLANO. SEM SURPRESAS.</span><h2>Seu negócio merece<br />uma ferramenta à altura.</h2><p>Um pagamento único para acesso vitalício ao Orça IA Pro, conforme os termos de uso.</p><div className="price-proof"><span><Icon name="check" size={15} /> Sem mensalidade</span><span><Icon name="check" size={15} /> Sem cobrança recorrente</span><span><Icon name="check" size={15} /> Pagamento confirmado com segurança</span></div></div><div className="price-card"><div className="price-card-top"><span className="plan-tag">ORÇA IA PRO</span><span className="payment-tag">PAGAMENTO ÚNICO</span></div><div className="price-value"><span>R$</span>97<span className="price-cents">,00</span></div><p>Para trabalhar com mais organização, do seu jeito.</p><ul>{["Orçamentos profissionais", "Gestão de clientes e serviços", "Acompanhamento de propostas", "Acesso vitalício conforme os termos"].map((item) => <li key={item}><Icon name="check" size={16} />{item}</li>)}</ul><CheckoutButton onCheckout={onCheckout} user={user} busy={checkoutBusy} /><small>Checkout Kiwify. O acesso Pro só será liberado após confirmação segura do pagamento; a integração do webhook da Kiwify ainda precisa ser configurada.</small></div></div></section>
+      <section id="preco" className="section price-section">
+        <div className="container price-layout">
+          <div className="price-copy">
+            <span className="eyebrow">UM PLANO. SEM SURPRESAS.</span>
+            <h2>Seu negócio merece<br />uma ferramenta à altura.</h2>
+            <p>Um pagamento único para acesso vitalício ao Orça IA Pro, conforme os termos de uso.</p>
+            <div className="price-proof">
+              <span><Icon name="check" size={15} /> Sem mensalidade</span>
+              <span><Icon name="check" size={15} /> Sem cobrança recorrente</span>
+              <span><Icon name="check" size={15} /> Pagamento confirmado com segurança</span>
+            </div>
+          </div>
+          <div className="price-card">
+            <div className="price-card-top"><span className="plan-tag">ORÇA IA PRO</span><span className="payment-tag">PAGAMENTO ÚNICO</span></div>
+            <div className="price-value"><span>R$</span>97<span className="price-cents">,00</span></div>
+            <div className="price-account-notice" role="note"><strong>Importante:</strong> crie sua conta no Orça IA ou entre nela antes de comprar. No checkout da Kiwify, use o mesmo e-mail dessa conta para que o pagamento seja vinculado e o Pro liberado após a confirmação.</div>
+            <p>Para trabalhar com mais organização, do seu jeito.</p>
+            <ul>{["Orçamentos profissionais", "Gestão de clientes e serviços", "Acompanhamento de propostas", "Acesso vitalício conforme os termos"].map((item) => <li key={item}><Icon name="check" size={16} />{item}</li>)}</ul>
+            <CheckoutButton onCheckout={onCheckout} user={user} busy={checkoutBusy} />
+            <small>Acesso liberado somente após a confirmação segura do pagamento pela Kiwify.</small>
+          </div>
+        </div>
+      </section>
 
       <section className="section faq-section"><div className="container faq-layout"><div><span className="eyebrow">AINDA TEM DÚVIDAS?</span><h2>Perguntas frequentes</h2><p>Sem letras miúdas. Se algo não estiver claro, é importante perguntar.</p></div><div className="faq-list">{faqs.map(([question, answer], i) => <div className={`faq-item ${openFaq === i ? "faq-open" : ""}`} key={question}><button onClick={() => setOpenFaq(openFaq === i ? -1 : i)} aria-expanded={openFaq === i}>{question}<span>{openFaq === i ? "−" : "+"}</span></button><div className="faq-answer"><p>{answer}</p></div></div>)}</div></div></section>
     </main>
-    <footer className="site-footer"><div className="container footer-inner"><Brand inverse /><span>Propostas mais claras. Rotinas mais leves.</span><span>© {new Date().getFullYear()} Orça IA</span></div><div className="container footer-disclaimer">Produto em preparação. Autenticação, persistência de dados e checkout requerem credenciais e configuração do projeto Supabase e do provedor de pagamento.</div></footer>
+    <footer className="site-footer"><div className="container footer-inner"><Brand inverse /><span>Propostas mais claras. Rotinas mais leves.</span><span>© {new Date().getFullYear()} Orça IA</span></div><div className="container footer-disclaimer">O acesso ao Orça IA Pro é liberado após a confirmação do pagamento pela Kiwify e depende do uso do mesmo e-mail na conta do site e no checkout.</div></footer>
   </>;
 }
 
